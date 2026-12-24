@@ -21,13 +21,12 @@ function jsonResponse(message, status) {
 
 function popupResponse(result, status = 200) {
   const nonce = randomHex(16);
-  const message = result.success
-    ? `authorization:github:success:${JSON.stringify({
-        token: result.token,
-        provider: "github",
-      })}`
-    : `authorization:github:error:${JSON.stringify({ message: result.message })}`;
-  const messageLiteral = JSON.stringify(message)
+  const authStatus = result.success ? "success" : "error";
+  const content = result.success
+    ? { token: result.token, provider: "github" }
+    : { message: result.message };
+  const statusLiteral = JSON.stringify(authStatus);
+  const contentLiteral = JSON.stringify(content)
     .replace(/</g, "\\u003c")
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
@@ -44,38 +43,30 @@ function popupResponse(result, status = 200) {
     <p id="status">Finishing GitHub sign-in…</p>
     <script nonce="${nonce}">
       (() => {
-        const targetOrigin = ${originLiteral};
-        const message = ${messageLiteral};
-        const parent = window.opener;
-        const status = document.getElementById("status");
-        if (!parent) {
-          status.textContent = "This window could not connect to the CMS. Close it and try again.";
+        const status = ${statusLiteral};
+        const content = ${contentLiteral};
+        const statusElement = document.getElementById("status");
+        if (!window.opener) {
+          statusElement.textContent = "This window could not connect to the CMS. Close it and try again.";
           return;
         }
 
-        let completed = false;
-        const finish = (event) => {
+        const receiveMessage = (message) => {
           if (
-            event.origin !== targetOrigin ||
-            event.source !== parent ||
-            event.data !== "authorizing:github"
+            message.source !== window.opener ||
+            message.origin !== ${originLiteral}
           ) return;
 
-          completed = true;
-          window.removeEventListener("message", finish);
-          parent.postMessage(message, targetOrigin);
-          status.textContent = "Sign-in finished. This window will close.";
-          window.setTimeout(() => window.close(), 150);
+          window.opener.postMessage(
+            \`authorization:github:\${status}:\${JSON.stringify(content)}\`,
+            message.origin
+          );
+          window.removeEventListener("message", receiveMessage, false);
+          window.close();
         };
 
-        window.addEventListener("message", finish);
-        parent.postMessage("authorizing:github", targetOrigin);
-        window.setTimeout(() => {
-          if (!completed) {
-            window.removeEventListener("message", finish);
-            status.textContent = "The CMS did not respond. Close this window and try again.";
-          }
-        }, 10000);
+        window.addEventListener("message", receiveMessage, false);
+        window.opener.postMessage("authorizing:github", "*");
       })();
     </script>
   </body>
