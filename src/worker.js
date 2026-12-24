@@ -1,6 +1,6 @@
 const CMS_ORIGIN = "https://deaf-pickleball-usa.andyfoster.workers.dev";
 const OAUTH_STATE_COOKIE = "dpusa_oauth_state";
-const CMS_AUTH_SCOPE = "repo";
+const CMS_AUTH_SCOPES = new Set(["repo", "public_repo"]);
 const OAUTH_SCOPE = "repo user";
 
 function randomHex(byteCount) {
@@ -131,7 +131,7 @@ async function beginGitHubAuth(request, env) {
   if (
     url.searchParams.get("provider") !== "github" ||
     url.searchParams.get("site_id") !== url.host ||
-    url.searchParams.get("scope") !== CMS_AUTH_SCOPE
+    !CMS_AUTH_SCOPES.has(url.searchParams.get("scope"))
   ) {
     return popupResponse({ success: false, message: "This CMS sign-in request is not valid." }, 400);
   }
