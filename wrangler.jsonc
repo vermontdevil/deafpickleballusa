@@ -1,7 +1,7 @@
 {
   "name": "deaf-pickleball-usa",
   "compatibility_date": "2026-12-24",
-  "main": "./worker/index.ts",
+  "main": "./src/worker.js",
   "assets": {
     "directory": "./artifacts/dpusa/dist/public",
     "binding": "ASSETS",

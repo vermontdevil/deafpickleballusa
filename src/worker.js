@@ -1,27 +1,14 @@
 const CMS_ORIGIN = "https://deaf-pickleball-usa.andyfoster.workers.dev";
-const CMS_HOST = new URL(CMS_ORIGIN).host;
-const CALLBACK_URL = `${CMS_ORIGIN}/api/callback`;
 const OAUTH_STATE_COOKIE = "dpusa_oauth_state";
-const OAUTH_SCOPE = "public_repo";
+const CMS_AUTH_SCOPE = "repo";
+const OAUTH_SCOPE = "repo user";
 
-interface Env {
-  ASSETS: {
-    fetch(request: Request): Promise<Response>;
-  };
-  GITHUB_CLIENT_ID?: string;
-  GITHUB_CLIENT_SECRET?: string;
-}
-
-type PopupResult =
-  | { success: true; token: string }
-  | { success: false; message: string };
-
-function randomHex(byteCount: number): string {
+function randomHex(byteCount) {
   const bytes = crypto.getRandomValues(new Uint8Array(byteCount));
   return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
-function jsonResponse(message: string, status: number): Response {
+function jsonResponse(message, status) {
   return new Response(JSON.stringify({ error: message }), {
     status,
     headers: {
@@ -32,7 +19,7 @@ function jsonResponse(message: string, status: number): Response {
   });
 }
 
-function popupResponse(result: PopupResult, status = 200): Response {
+function popupResponse(result, status = 200) {
   const nonce = randomHex(16);
   const message = result.success
     ? `authorization:github:success:${JSON.stringify({
@@ -106,7 +93,7 @@ function popupResponse(result: PopupResult, status = 200): Response {
   });
 }
 
-function readCookie(request: Request, name: string): string | null {
+function readCookie(request, name) {
   const cookieHeader = request.headers.get("Cookie");
   if (!cookieHeader) return null;
 
@@ -118,7 +105,7 @@ function readCookie(request: Request, name: string): string | null {
   return null;
 }
 
-function secureStateMatch(expected: string, actual: string): boolean {
+function secureStateMatch(expected, actual) {
   if (expected.length !== actual.length) return false;
   let difference = 0;
   for (let index = 0; index < expected.length; index += 1) {
@@ -127,7 +114,7 @@ function secureStateMatch(expected: string, actual: string): boolean {
   return difference === 0;
 }
 
-function addClearedStateCookie(response: Response): Response {
+function addClearedStateCookie(response) {
   response.headers.append(
     "Set-Cookie",
     `${OAUTH_STATE_COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/api/callback; Max-Age=0`,
@@ -135,7 +122,7 @@ function addClearedStateCookie(response: Response): Response {
   return response;
 }
 
-async function beginGitHubAuth(request: Request, env: Env): Promise<Response> {
+async function beginGitHubAuth(request, env) {
   if (request.method !== "GET") {
     return jsonResponse("Method not allowed.", 405);
   }
@@ -143,8 +130,8 @@ async function beginGitHubAuth(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   if (
     url.searchParams.get("provider") !== "github" ||
-    url.searchParams.get("site_id") !== CMS_HOST ||
-    url.searchParams.get("scope") !== OAUTH_SCOPE
+    url.searchParams.get("site_id") !== url.host ||
+    url.searchParams.get("scope") !== CMS_AUTH_SCOPE
   ) {
     return popupResponse({ success: false, message: "This CMS sign-in request is not valid." }, 400);
   }
@@ -159,7 +146,7 @@ async function beginGitHubAuth(request: Request, env: Env): Promise<Response> {
   const state = randomHex(32);
   const authorizeUrl = new URL("https://github.com/login/oauth/authorize");
   authorizeUrl.searchParams.set("client_id", env.GITHUB_CLIENT_ID);
-  authorizeUrl.searchParams.set("redirect_uri", CALLBACK_URL);
+  authorizeUrl.searchParams.set("redirect_uri", `${url.origin}/api/callback`);
   authorizeUrl.searchParams.set("scope", OAUTH_SCOPE);
   authorizeUrl.searchParams.set("state", state);
 
@@ -174,7 +161,7 @@ async function beginGitHubAuth(request: Request, env: Env): Promise<Response> {
   });
 }
 
-async function completeGitHubAuth(request: Request, env: Env): Promise<Response> {
+async function completeGitHubAuth(request, env) {
   if (request.method !== "GET") {
     return jsonResponse("Method not allowed.", 405);
   }
@@ -190,8 +177,7 @@ async function completeGitHubAuth(request: Request, env: Env): Promise<Response>
     );
   }
 
-  const providerError = url.searchParams.get("error");
-  if (providerError) {
+  if (url.searchParams.has("error")) {
     return addClearedStateCookie(
       popupResponse({ success: false, message: "GitHub sign-in was cancelled or denied." }, 400),
     );
@@ -206,8 +192,9 @@ async function completeGitHubAuth(request: Request, env: Env): Promise<Response>
     );
   }
 
-  let accessToken: string | undefined;
+  let accessToken;
   try {
+    const callbackUrl = `${url.origin}/api/callback`;
     const tokenResponse = await fetch("https://github.com/login/oauth/access_token", {
       method: "POST",
       headers: {
@@ -218,18 +205,20 @@ async function completeGitHubAuth(request: Request, env: Env): Promise<Response>
         client_id: env.GITHUB_CLIENT_ID,
         client_secret: env.GITHUB_CLIENT_SECRET,
         code,
-        redirect_uri: CALLBACK_URL,
+        redirect_uri: callbackUrl,
       }),
     });
-    const tokenData: unknown = await tokenResponse.json();
-    if (tokenResponse.ok && tokenData && typeof tokenData === "object" && "access_token" in tokenData) {
-      const candidate = (tokenData as { access_token?: unknown }).access_token;
-      if (typeof candidate === "string" && candidate.length > 10) {
-        accessToken = candidate;
-      }
+    const tokenData = await tokenResponse.json();
+    if (
+      tokenResponse.ok &&
+      tokenData &&
+      typeof tokenData.access_token === "string" &&
+      tokenData.access_token.length > 10
+    ) {
+      accessToken = tokenData.access_token;
     }
   } catch {
-    // Return a generic error to the popup; do not expose provider responses or secrets.
+    // Keep provider failures and secrets out of the response.
   }
 
   if (!accessToken) {
@@ -242,7 +231,7 @@ async function completeGitHubAuth(request: Request, env: Env): Promise<Response>
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request, env) {
     const url = new URL(request.url);
 
     if (url.origin !== CMS_ORIGIN) {
@@ -255,10 +244,6 @@ export default {
 
     if (url.pathname === "/api/callback") {
       return completeGitHubAuth(request, env);
-    }
-
-    if (url.pathname.startsWith("/api/")) {
-      return jsonResponse("Not found.", 404);
     }
 
     return env.ASSETS.fetch(request);
