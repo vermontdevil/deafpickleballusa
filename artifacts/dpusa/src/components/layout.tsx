@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
-import { FACEBOOK, INSTAGRAM, NAV, SECTION_LABELS, asset, type NavGroup, type NavLink } from '@/lib/site';
+import { FACEBOOK, INSTAGRAM, NAV, SECTION_LABELS, SETTINGS, asset, type NavGroup, type NavLink } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
 function useNav() {
@@ -160,7 +160,7 @@ function Footer() {
         </nav>
       </div>
       <div className="wrap flex flex-wrap items-center justify-between gap-3 border-t border-line/20 py-5 text-base text-line/80">
-        <span>Deaf Pickleball USA</span>
+        <span>{SETTINGS.siteName}</span>
       </div>
     </footer>
   );
@@ -182,11 +182,23 @@ function useScrollReset() {
   }, [location]);
 }
 
+/** Site-wide notice, switched on in content/settings.json. */
+function Banner() {
+  const { enabled, text, link } = SETTINGS.banner;
+  if (!enabled || !text) return null;
+  return (
+    <div role="region" aria-label="Notice" className="bg-ball px-5 py-3 text-center font-bold text-ink" data-testid="banner-site">
+      {link ? <a href={link} className="underline underline-offset-4">{text}</a> : text}
+    </div>
+  );
+}
+
 function PublicShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-[100dvh] flex-col">
       <a href="#main" className="sr-only z-50 bg-ball px-4 py-3 font-bold text-ink focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to content</a>
       <Header />
+      <Banner />
       <main id="main" className="flex-1">{children}</main>
       <Footer />
     </div>

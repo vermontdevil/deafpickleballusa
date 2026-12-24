@@ -1,0 +1,44 @@
+{
+  "siteName": "Deaf Pickleball USA",
+  "mission": "The mission of Deaf Pickleball USA, as the governing and rule-setting body for the sport of pickleball, is to promote the development, growth, and competition of pickleball in the Deaf community in the United States.",
+  "facebook": "https://www.facebook.com/deafpickleballusa",
+  "instagram": "https://www.instagram.com/deafpickleballusa/",
+  "banner": {
+    "enabled": false,
+    "text": "",
+    "link": ""
+  },
+  "home": {
+    "shortcuts": [
+      {
+        "title": "Find a club",
+        "text": "Look up Deaf pickleball clubs and meet people to play with.",
+        "link": "/deaf-pickleball-clubs"
+      },
+      {
+        "title": "Player rating",
+        "text": "Read about ratings before you sign up for an event.",
+        "link": "/player-rating"
+      },
+      {
+        "title": "Local tournaments",
+        "text": "See Deaf pickleball events closer to home.",
+        "link": "/local-deaf-pickleball-tournaments"
+      },
+      {
+        "title": "Resources",
+        "text": "Useful links and information for players.",
+        "link": "/resources"
+      },
+      {
+        "title": "News",
+        "text": "Catch up on the DPUSA newsletter.",
+        "link": "/newsletter"
+      }
+    ],
+    "missionPhoto": "/images/medal-podium.jpg",
+    "galleryHeading": "See the game",
+    "galleryText": "Browse photos and videos from our events, and follow along between tournaments.",
+    "galleryPhoto": "/images/overview-courts.jpg"
+  }
+}

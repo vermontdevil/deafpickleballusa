@@ -1,8 +1,9 @@
-export const MISSION =
-  'The mission of Deaf Pickleball USA, as the governing and rule-setting body for the sport of pickleball, is to promote the development, growth, and competition of pickleball in the Deaf community in the United States.';
+import settings from '../../content/settings.json';
 
-export const FACEBOOK = 'https://www.facebook.com/deafpickleballusa';
-export const INSTAGRAM = 'https://www.instagram.com/deafpickleballusa/';
+export const SETTINGS = settings;
+export const MISSION = settings.mission;
+export const FACEBOOK = settings.facebook;
+export const INSTAGRAM = settings.instagram;
 
 export const asset = (path: string) =>
   `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;

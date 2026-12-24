@@ -8,15 +8,7 @@ import { ErrorState } from '@/components/states';
 import { TournamentRow } from '@/components/tournament-row';
 import { usePageMeta } from '@/hooks/use-page-meta';
 import { splitTournaments } from '@/lib/dates';
-import { FACEBOOK, INSTAGRAM, MISSION, asset } from '@/lib/site';
-
-const WAYS_IN = [
-  { href: '/deaf-pickleball-clubs', title: 'Find a club', text: 'Look up Deaf pickleball clubs and meet people to play with.' },
-  { href: '/player-rating', title: 'Player rating', text: 'Read about ratings before you sign up for an event.', page: true },
-  { href: '/local-deaf-pickleball-tournaments', title: 'Local tournaments', text: 'See Deaf pickleball events closer to home.', page: true },
-  { href: '/resources', title: 'Resources', text: 'Useful links and information for players.', page: true },
-  { href: '/newsletter', title: 'News', text: 'Catch up on the DPUSA newsletter.', page: true },
-];
+import { FACEBOOK, INSTAGRAM, MISSION, SETTINGS, asset } from '@/lib/site';
 
 export default function Home() {
   usePageMeta(undefined, MISSION);
@@ -25,7 +17,9 @@ export default function Home() {
   const { upcoming, past } = useMemo(() => splitTournaments(data ?? []), [data]);
   const also = upcoming.length > 1 ? upcoming.slice(1, 4) : past.slice(0, 3);
   const slugs = pages && new Set(pages.map((p) => `/${p.slug}`));
-  const ways = WAYS_IN.filter((w) => !w.page || !slugs || slugs.has(w.href));
+  // Skip shortcuts to pages that no longer exist. Other links always show.
+  const fixed = ['/about', '/national-tournaments', '/deaf-pickleball-clubs', '/contact-dpusa'];
+  const ways = SETTINGS.home.shortcuts.filter((w) => !slugs || fixed.includes(w.link) || slugs.has(w.link));
 
   return (
     <>
@@ -49,7 +43,7 @@ export default function Home() {
             <Link href="/contact-dpusa" className="btn border-2 border-foreground" data-testid="link-home-contact">Contact us</Link>
           </div>
         </div>
-        <img src={asset('images/medal-podium.jpg')} alt="Medal winners standing on the podium at a national tournament" loading="lazy" className="aspect-[4/3] size-full bg-court object-cover lg:aspect-auto lg:min-h-[38rem]" />
+        <img src={asset(SETTINGS.home.missionPhoto)} alt="Medal winners standing on the podium at a national tournament" loading="lazy" className="aspect-[4/3] size-full bg-court object-cover lg:aspect-auto lg:min-h-[38rem]" />
       </section>
 
       <section className="bg-ball text-ink">
@@ -57,8 +51,8 @@ export default function Home() {
           <h2 className="display text-[clamp(2.5rem,6vw,5rem)]">Get on court</h2>
           <ul className="mt-8 md:mt-12">
             {ways.map((w) => (
-              <li key={w.href} className="border-t-[3px] border-ink">
-                <Link href={w.href} className="group grid grid-cols-[1fr_auto] items-center gap-x-6 py-5 md:grid-cols-[1.1fr_1fr_auto] md:py-7" data-testid={`link-way${w.href.replace('/', '-')}`}>
+              <li key={w.link} className="border-t-[3px] border-ink">
+                <Link href={w.link} className="group grid grid-cols-[1fr_auto] items-center gap-x-6 py-5 md:grid-cols-[1.1fr_1fr_auto] md:py-7" data-testid={`link-way${w.link.replace('/', '-')}`}>
                   <span className="display text-[clamp(1.75rem,3.6vw,3rem)] transition-transform duration-200 md:group-hover:translate-x-4">{w.title}</span>
                   <span className="col-start-1 mt-2 md:col-start-2 md:mt-0">{w.text}</span>
                   <ArrowRight className="col-start-2 row-span-2 row-start-1 size-8 transition-transform group-hover:translate-x-1 md:col-start-3 md:size-11" aria-hidden />
@@ -80,10 +74,10 @@ export default function Home() {
       )}
 
       <section className="on-dark relative isolate flex min-h-[38rem] items-end overflow-hidden bg-court text-line md:min-h-[46rem]">
-        <img src={asset('images/overview-courts.jpg')} alt="Aerial view of pickleball courts during a tournament" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover" />
+        <img src={asset(SETTINGS.home.galleryPhoto)} alt="Aerial view of pickleball courts during a tournament" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover" />
         <div className="w-full bg-ink p-6 md:m-10 md:max-w-xl md:p-10">
-          <h2 className="display text-4xl md:text-5xl">See the game</h2>
-          <p className="mt-4">Browse photos and videos from our events, and follow along between tournaments.</p>
+          <h2 className="display text-4xl md:text-5xl">{SETTINGS.home.galleryHeading}</h2>
+          <p className="mt-4">{SETTINGS.home.galleryText}</p>
           <div className="mt-7 grid gap-3 sm:grid-cols-2">
             <Link href="/photos-2" className="btn bg-ball text-ink" data-testid="link-home-photos">Photos</Link>
             <Link href="/videos" className="btn bg-ball text-ink" data-testid="link-home-videos">Videos</Link>

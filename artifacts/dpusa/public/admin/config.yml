@@ -1,0 +1,126 @@
+backend:
+  name: github
+  repo: vermontdevil/deafpickleballusa
+  branch: main
+  auth_endpoint: api/auth
+
+publish_mode: editorial_workflow
+media_folder: artifacts/dpusa/public/images/uploads
+public_folder: /images/uploads
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: "-"
+
+collections:
+  - name: pages
+    label: Pages
+    label_singular: Page
+    folder: artifacts/dpusa/content/pages
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { name: title, label: Page title, widget: string }
+      - name: section
+        label: Menu section
+        widget: select
+        options:
+          - { label: About DPUSA, value: about }
+          - { label: Player information, value: info }
+          - { label: Photos and videos, value: media }
+          - { label: Local play, value: local }
+      # Plain text view comes first so embedded videos and transcripts are not altered.
+      - { name: body, label: Page text, widget: markdown, required: false, modes: [raw, rich_text] }
+
+  - name: tournaments
+    label: Tournaments
+    label_singular: Tournament
+    folder: artifacts/dpusa/content/tournaments
+    extension: md
+    format: frontmatter
+    create: true
+    identifier_field: name
+    slug: "{{name}}"
+    sortable_fields: [startDate, name]
+    fields:
+      - { name: name, label: Tournament name, widget: string }
+      - { name: startDate, label: First day, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false }
+      - { name: endDate, label: Last day, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false }
+      - { name: city, label: City and state, widget: string }
+      - { name: venue, label: Venue, widget: string, required: false }
+      - { name: address, label: Street address, widget: string, required: false }
+      - { name: summary, label: Short summary, widget: text, required: false }
+      - { name: registrationUrl, label: Registration link, widget: string, required: false }
+      - { name: imageUrl, label: Flyer or photo, widget: image, required: false }
+      - { name: body, label: Details, widget: markdown, required: false, modes: [raw, rich_text] }
+
+  - name: lists
+    label: Clubs and board
+    files:
+      - name: clubs
+        label: Clubs
+        file: artifacts/dpusa/content/clubs.json
+        fields:
+          - name: clubs
+            label: Clubs
+            label_singular: Club
+            widget: list
+            summary: "{{fields.name}}"
+            fields:
+              - { name: name, label: Club name, widget: string }
+              - { name: url, label: Website or social link, widget: string, required: false }
+              - { name: logoUrl, label: Logo, widget: image, required: false }
+      - name: board
+        label: Board members
+        file: artifacts/dpusa/content/board.json
+        fields:
+          - name: members
+            label: Board members
+            label_singular: Board member
+            widget: list
+            summary: "{{fields.role}}: {{fields.name}}"
+            fields:
+              - { name: role, label: Position, widget: string }
+              - { name: name, label: Name, widget: string }
+              - { name: email, label: Email, widget: string, required: false }
+              - { name: photoUrl, label: Photo, widget: image, required: false }
+              - { name: sortOrder, label: "Order on the page (1 is first)", widget: number, value_type: int }
+
+  - name: site
+    label: Site settings
+    files:
+      - name: settings
+        label: General settings
+        file: artifacts/dpusa/content/settings.json
+        fields:
+          - { name: siteName, label: Site name, widget: string }
+          - { name: mission, label: Mission statement, widget: text }
+          - { name: facebook, label: Facebook link, widget: string }
+          - { name: instagram, label: Instagram link, widget: string }
+          - name: banner
+            label: Announcement banner
+            widget: object
+            fields:
+              - { name: enabled, label: Show the banner, widget: boolean, default: false, required: false }
+              - { name: text, label: Banner message, widget: string, required: false }
+              - { name: link, label: Banner link, widget: string, required: false }
+          - name: home
+            label: Home page
+            widget: object
+            fields:
+              - name: shortcuts
+                label: Shortcut links
+                label_singular: Shortcut
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - { name: title, label: Heading, widget: string }
+                  - { name: text, label: Description, widget: string }
+                  - { name: link, label: "Goes to (for example /resources)", widget: string }
+              - { name: missionPhoto, label: Mission section photo, widget: image }
+              - { name: galleryHeading, label: Photo section heading, widget: string }
+              - { name: galleryText, label: Photo section text, widget: text }
+              - { name: galleryPhoto, label: Photo section background, widget: image }

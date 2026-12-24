@@ -28,7 +28,7 @@ Website for Deaf Pickleball USA, migrated from their WordPress site (deafpickleb
 
 ## Architecture decisions
 
-- The website is static (hosted on Cloudflare Pages): content lives in `artifacts/dpusa/content/*.json`, not the database. Decap CMS is being considered for editing.
+- The website is static (hosted on Cloudflare Workers): content lives in `artifacts/dpusa/content/` (Markdown pages and tournaments, JSON for clubs, board, settings), not the database. Decap CMS is being set up in steps.
 - The API server, database and WordPress import are unused by the site.
 
 ## Product
@@ -37,7 +37,9 @@ Public pages, tournaments, clubs, board and contact emails.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Ask for permission before changing anything on GitHub or Cloudflare, including repository settings and pushes.
+- Give one step at a time and wait for the user to check it before the next.
+- Host on Cloudflare **Workers** (static assets), not Pages. Check current Cloudflare docs before giving dashboard steps. The Pages section in `README.md` is out of date.
 
 ## Gotchas
 
