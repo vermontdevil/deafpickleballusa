@@ -1,0 +1,269 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /me:
+    get:
+      operationId: getMe
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Me"}}}}
+  /pages:
+    get:
+      operationId: listPages
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/PageSummary"}}}}}
+    post:
+      operationId: createPage
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PageInput"}}}}
+      responses:
+        "201": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Page"}}}}
+  /pages/{slug}:
+    get:
+      operationId: getPage
+      parameters: [{name: slug, in: path, required: true, schema: {type: string}}]
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Page"}}}}
+  /pages/by-id/{id}:
+    patch:
+      operationId: updatePage
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PageInput"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Page"}}}}
+    delete:
+      operationId: deletePage
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        "204": {description: Done}
+  /tournaments:
+    get:
+      operationId: listTournaments
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Tournament"}}}}}
+    post:
+      operationId: createTournament
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/TournamentInput"}}}}
+      responses:
+        "201": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Tournament"}}}}
+  /tournaments/{slug}:
+    get:
+      operationId: getTournament
+      parameters: [{name: slug, in: path, required: true, schema: {type: string}}]
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Tournament"}}}}
+  /tournaments/by-id/{id}:
+    patch:
+      operationId: updateTournament
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/TournamentInput"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Tournament"}}}}
+    delete:
+      operationId: deleteTournament
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        "204": {description: Done}
+  /clubs:
+    get:
+      operationId: listClubs
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Club"}}}}}
+    post:
+      operationId: createClub
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ClubInput"}}}}
+      responses:
+        "201": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Club"}}}}
+  /clubs/{id}:
+    patch:
+      operationId: updateClub
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ClubInput"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Club"}}}}
+    delete:
+      operationId: deleteClub
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        "204": {description: Done}
+  /board:
+    get:
+      operationId: listBoardMembers
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/BoardMember"}}}}}
+    post:
+      operationId: createBoardMember
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/BoardMemberInput"}}}}
+      responses:
+        "201": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/BoardMember"}}}}
+  /board/{id}:
+    patch:
+      operationId: updateBoardMember
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/BoardMemberInput"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/BoardMember"}}}}
+    delete:
+      operationId: deleteBoardMember
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        "204": {description: Done}
+  /messages:
+    get:
+      operationId: listMessages
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Message"}}}}}
+    post:
+      operationId: sendMessage
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/MessageInput"}}}}
+      responses:
+        "201": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Message"}}}}
+  /messages/{id}:
+    delete:
+      operationId: deleteMessage
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        "204": {description: Done}
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status: {type: string}
+      required: [status]
+    PageInput:
+      type: object
+      required: [slug, title, section, bodyHtml]
+      properties:
+        slug: {type: string, pattern: "^[a-z0-9-]+$"}
+        title: {type: string, minLength: 1}
+        section: {type: string, enum: [about, info, media, local]}
+        bodyHtml: {type: string}
+    Page:
+      type: object
+      required: [id, slug, title, section, bodyHtml]
+      properties:
+        id: {type: integer}
+        slug: {type: string, pattern: "^[a-z0-9-]+$"}
+        title: {type: string, minLength: 1}
+        section: {type: string, enum: [about, info, media, local]}
+        bodyHtml: {type: string}
+    TournamentInput:
+      type: object
+      required: [slug, name, startDate, endDate, city, bodyHtml]
+      properties:
+        slug: {type: string, pattern: "^[a-z0-9-]+$"}
+        name: {type: string, minLength: 1}
+        startDate: {type: string, description: YYYY-MM-DD}
+        endDate: {type: string, description: YYYY-MM-DD}
+        city: {type: string}
+        venue: {type: ["string","null"]}
+        address: {type: ["string","null"]}
+        summary: {type: ["string","null"]}
+        registrationUrl: {type: ["string","null"]}
+        imageUrl: {type: ["string","null"]}
+        bodyHtml: {type: string}
+    Tournament:
+      type: object
+      required: [id, slug, name, startDate, endDate, city, venue, address, summary, registrationUrl, imageUrl, bodyHtml]
+      properties:
+        id: {type: integer}
+        slug: {type: string, pattern: "^[a-z0-9-]+$"}
+        name: {type: string, minLength: 1}
+        startDate: {type: string, description: YYYY-MM-DD}
+        endDate: {type: string, description: YYYY-MM-DD}
+        city: {type: string}
+        venue: {type: ["string","null"]}
+        address: {type: ["string","null"]}
+        summary: {type: ["string","null"]}
+        registrationUrl: {type: ["string","null"]}
+        imageUrl: {type: ["string","null"]}
+        bodyHtml: {type: string}
+    ClubInput:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1}
+        url: {type: ["string","null"]}
+        logoUrl: {type: ["string","null"]}
+    Club:
+      type: object
+      required: [id, name, url, logoUrl]
+      properties:
+        id: {type: integer}
+        name: {type: string, minLength: 1}
+        url: {type: ["string","null"]}
+        logoUrl: {type: ["string","null"]}
+    BoardMemberInput:
+      type: object
+      required: [role, name, sortOrder]
+      properties:
+        role: {type: string, minLength: 1}
+        name: {type: string, minLength: 1}
+        email: {type: ["string","null"]}
+        photoUrl: {type: ["string","null"]}
+        sortOrder: {type: integer}
+    BoardMember:
+      type: object
+      required: [id, role, name, email, photoUrl, sortOrder]
+      properties:
+        id: {type: integer}
+        role: {type: string, minLength: 1}
+        name: {type: string, minLength: 1}
+        email: {type: ["string","null"]}
+        photoUrl: {type: ["string","null"]}
+        sortOrder: {type: integer}
+    PageSummary:
+      type: object
+      required: [id, slug, title, section]
+      properties:
+        id: {type: integer}
+        slug: {type: string}
+        title: {type: string}
+        section: {type: string}
+    MessageInput:
+      type: object
+      required: [name, email, subject, message]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 120}
+        email: {type: string, format: email, maxLength: 200}
+        subject: {type: string, minLength: 1, maxLength: 200}
+        message: {type: string, minLength: 1, maxLength: 5000}
+    Message:
+      type: object
+      required: [id, name, email, subject, message, createdAt]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        email: {type: string}
+        subject: {type: string}
+        message: {type: string}
+        createdAt: {type: string, format: date-time}
+    Me:
+      type: object
+      required: [signedIn, isAdmin]
+      properties:
+        signedIn: {type: boolean}
+        isAdmin: {type: boolean}
+        email: {type: ["string","null"]}

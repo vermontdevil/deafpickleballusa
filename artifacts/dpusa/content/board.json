@@ -1,0 +1,52 @@
+{
+  "members": [
+    {
+      "role": "President",
+      "name": "Janice Smith, Ed.D.",
+      "email": "dpusavp@gmail.com",
+      "photoUrl": "/media/2022-12-janice-273x300.jpg",
+      "sortOrder": 1
+    },
+    {
+      "role": "Interim Vice President",
+      "name": "Estella Bustamante",
+      "email": "dpusavp@gmail.com",
+      "photoUrl": "/media/2022-12-estella-300x225.jpg",
+      "sortOrder": 2
+    },
+    {
+      "role": "Secretary",
+      "name": "Barbara White",
+      "email": "dpusasecretary@gmail.com",
+      "photoUrl": "/media/2022-12-barbara-1-225x300.jpg",
+      "sortOrder": 3
+    },
+    {
+      "role": "Treasurer",
+      "name": "Scott Kramer",
+      "email": "dpusatreasurer2025@gmail.com",
+      "photoUrl": "/media/2022-12-scott-225x300.jpg",
+      "sortOrder": 4
+    },
+    {
+      "role": "Resource Development",
+      "name": "Vacant",
+      "email": "dpusamembers.at.large2@gmail.com",
+      "sortOrder": 5
+    },
+    {
+      "role": "Social Media Specialist",
+      "name": "Julia Hong",
+      "email": "dpusamembers.at.large1@gmail.com",
+      "photoUrl": "/media/2022-12-Julia-225x300.jpg",
+      "sortOrder": 6
+    },
+    {
+      "role": "Director of National Tournament",
+      "name": "Farley Warshaw",
+      "email": "DPUSATournamentDirector@gmail.com",
+      "photoUrl": "/media/2022-12-Farley-169x300.jpg",
+      "sortOrder": 7
+    }
+  ]
+}

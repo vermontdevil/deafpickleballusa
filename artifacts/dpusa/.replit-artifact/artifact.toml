@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Deaf Pickleball USA"
+description = "Website for Deaf Pickleball USA, migrated from WordPress: tournaments, clubs, board, bylaws, news, photos, videos and contact, with a signed-in editing area for the team."
+version = "1.0.0"
+id = "artifacts/dpusa"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22404
+
+[services.development]
+run = "pnpm --filter @workspace/dpusa run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dpusa", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/dpusa/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22404"
+BASE_PATH = "/"
